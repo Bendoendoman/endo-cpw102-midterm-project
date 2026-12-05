@@ -1,5 +1,7 @@
 from classes import fileManager
 from classes import testClass
+from classes import testMenu
+import os
 #with open("test.txt") as f:
 #    data = f.read()
 
@@ -8,18 +10,20 @@ end = False
 
 
 def main():
-    test = testClass.TestClass()
-    name = input()
-    description = input()
-    owner = input()
-    test.numberAdd(testString = name, testStringTwo = description, testStringThree = owner)
+    #This was for an assignment in class. will remove later
+    # test = testClass.TestClass()
+    # name = input()
+    # description = input()
+    # owner = input()
+    # test.numberAdd(testString = name, testStringTwo = description, testStringThree = owner)
 
     
-    r = fileManager.FileManager(r"Birthday\Birthdays.txt", "r")
-    w = fileManager.FileManager(r"Birthday\Birthdays.txt", "w")
-    a = fileManager.FileManager(r"Birthday\Birthdays.txt", "a")
+    r = fileManager.FileManager(r"Birthday\Friends\testFile", "r")
+    w = fileManager.FileManager(r"Birthday\Friends\testFile", "w")
+    a = fileManager.FileManager(r"Birthday\Friends\testFile", "a")
     
-
+    
+    testWindow = testMenu
     
     while end == False:
         print("give an action to perform")
