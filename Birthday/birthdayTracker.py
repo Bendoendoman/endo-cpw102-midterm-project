@@ -1,6 +1,7 @@
 from classes import fileManager
 from classes import testClass
 from classes import testMenu
+from classes import mainMenu
 import os
 #with open("test.txt") as f:
 #    data = f.read()
@@ -16,7 +17,7 @@ def main():
     # description = input()
     # owner = input()
     # test.numberAdd(testString = name, testStringTwo = description, testStringThree = owner)
-
+    
     
     r = fileManager.FileManager(r"Birthday\Friends\testFile", "r")
     w = fileManager.FileManager(r"Birthday\Friends\testFile", "w")
@@ -24,6 +25,7 @@ def main():
     
     
     testWindow = testMenu
+    
     
     while end == False:
         print("give an action to perform")

@@ -1,4 +1,5 @@
 import sys
+import os
 from PySide6.QtWidgets import (
     QApplication,
     QHBoxLayout,
@@ -10,8 +11,6 @@ from PySide6.QtWidgets import (
     QLabel,
     QPushButton
 )
-import os
-
 
 class Window(QWidget):
     def __init__(self):
@@ -48,6 +47,7 @@ class Window(QWidget):
         for i in range(13):
             item = QListWidgetItem()
             item_widget = QWidget()
+            
             line_text = QLabel("I love PyQt!")
             line_push_button = QPushButton("Push Me")
             line_push_button.setObjectName(str(i))
@@ -59,7 +59,6 @@ class Window(QWidget):
             item.setSizeHint(item_widget.sizeHint())
             self.ListWidget.addItem(item)
             self.ListWidget.setItemWidget(item, item_widget)
-        ...
 
     def clicked(self):
         sender = self.sender()
