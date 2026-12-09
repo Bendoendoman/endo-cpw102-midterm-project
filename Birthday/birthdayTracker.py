@@ -1,7 +1,6 @@
 from classes import fileManager
-from classes import testClass
 from classes import testMenu
-from classes import mainMenu
+
 import os
 #with open("test.txt") as f:
 #    data = f.read()
