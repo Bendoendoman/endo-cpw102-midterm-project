@@ -29,6 +29,8 @@ filenames = [
 class TextWindow(QWidget):
     def __init__(self, filename, text):
         super().__init__()
+        
+            
         self.setWindowTitle(filename)
         self.resize(500, 400)
 
@@ -36,24 +38,25 @@ class TextWindow(QWidget):
         self.editButton = QPushButton("Click to Edit")
         self.textEditorWindows = []
         
-        self.editButton.clicked.connect(lambda checked = False, name = filename,: self.buttonClicked(name, text))
-
-        
         self.textBox = QTextEdit(self)
         self.textBox.setPlainText(text)
         self.textBox.setReadOnly(True)
+        self.editButton.clicked.connect(lambda checked = False, name = filename: self.buttonClicked(name))
     
         layout.addWidget(self.textBox)
         layout.addWidget(self.editButton)
-    def buttonClicked(self, filename, text):
-        textEditorWindow = textEditor(filename, text)
+    def buttonClicked(self, filename):
+            
+        textEditorWindow = textEditor(
+            filename, self.textBox.toPlainText(), self
+        )
         textEditorWindow.show()
         self.textEditorWindows.append(textEditorWindow)
         
 class textEditor(QWidget):
-    def __init__(self,filename,text):
+    def __init__(self, filename, text, textWindow):
         super().__init__()
-
+        self.textWindow = textWindow
         
         self.setWindowTitle(filename)
         self.resize(500,400)
@@ -61,23 +64,22 @@ class textEditor(QWidget):
         
         self.textBox = QTextEdit(self)
         self.textBox.setPlainText(text)
-        self.textBox.textChanged.connect(lambda name = filename, :self.textEdited(name))
+        self.textBox.textChanged.connect(lambda name = filename: self.textEdited(name))
         
         layout.addWidget(self.textBox)
         
-    def textEdited(self,filename):
+    def textEdited(self, filename):
+        tempText = self.textBox.toPlainText()
+        self.textWindow.textBox.setPlainText(tempText)
         filePath = os.path.join(friends, filename)
         r = fileManager.FileManager(filePath, "r+")
         
         try:
-            with r as friend_file:
-                text = friend_file.read()
-                friend_file.write(text)
-
+            with r as friendFile:
+                friendFile.write(tempText)
+                friendFile.truncate()
         except (OSError, UnicodeDecodeError) as error:
-            text = f"Could not open {filename}:\n{error}"
-            
-        
+            tempText = f"Could not open {filename}:\n{error}"
         
 class Window(QWidget):
     def __init__(self):
@@ -90,7 +92,7 @@ class Window(QWidget):
 
         self.Frame = QGroupBox()  
         self.FrameHorizontalLayout = QHBoxLayout(self.Frame)
-
+    
         self.ListWidget = QListWidget(self.Frame)
         self.ListWidget.setSpacing(11)
         self.ListWidget.setStyleSheet( 
@@ -116,7 +118,7 @@ class Window(QWidget):
             item_widget = QWidget()
             
             line_text = QLabel(filename)
-            line_push_button = QPushButton("Push Me")
+            line_push_button = QPushButton("View/Edit") 
             line_push_button.setObjectName(str(i))
             #lambda checked=False, name=filename,:  also works here, but why use lambdas.
             #nvm I need to use lambda to pass specific arguments
@@ -129,7 +131,8 @@ class Window(QWidget):
             item.setSizeHint(item_widget.sizeHint())
             self.ListWidget.addItem(item)
             self.ListWidget.setItemWidget(item, item_widget)
-    
+        self.newFile = QPushButton("New File")
+        
     def buttonClicked(self, filename, buttonType):
         match buttonType:
             case "Main":
@@ -141,8 +144,8 @@ class Window(QWidget):
                 #uses os to grab filepath
                 
                 try:
-                    with r as friend_file:
-                        text = friend_file.read()
+                    with r as friendFile:
+                        text = friendFile.read()
                         
                 except (OSError, UnicodeDecodeError) as error:
                     text = f"Could not open {filename}:\n{error}"
