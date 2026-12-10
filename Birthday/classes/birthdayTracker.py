@@ -13,6 +13,8 @@ from PySide6.QtWidgets import (
     QTextEdit,
     QVBoxLayout,
     QWidget,
+    QInputDialog,
+    QMessageBox
 )
 
 #grabs the friends directory and makes a list named after it then. Also put it up here so it is in scope for the other text class. 
@@ -91,8 +93,13 @@ class Window(QWidget):
         self.widgetLayout = QHBoxLayout(self)
 
         self.Frame = QGroupBox()  
-        self.FrameHorizontalLayout = QHBoxLayout(self.Frame)
+        self.FrameVerticalLayout = QVBoxLayout(self.Frame)
     
+        self.addFriend = QPushButton("Add A New Friend")
+        self.addFriend.clicked.connect(lambda checked = False, name = "tempFile",: self.buttonClicked(name, "NewFile"))
+
+        self.FrameVerticalLayout.addWidget(self.addFriend)
+        
         self.ListWidget = QListWidget(self.Frame)
         self.ListWidget.setSpacing(11)
         self.ListWidget.setStyleSheet( 
@@ -107,31 +114,34 @@ class Window(QWidget):
                 "border-color: red;"
             "}")
 
-        self.FrameHorizontalLayout.addWidget(self.ListWidget)
+        self.FrameVerticalLayout.addWidget(self.ListWidget)
         self.widgetLayout.addWidget(self.Frame)
 
 
 
         # for each file, makes a button for that file
         for i, filename in enumerate(filenames):
-            item = QListWidgetItem()
-            item_widget = QWidget()
-            
-            line_text = QLabel(filename)
-            line_push_button = QPushButton("View/Edit") 
-            line_push_button.setObjectName(str(i))
-            #lambda checked=False, name=filename,:  also works here, but why use lambdas.
-            #nvm I need to use lambda to pass specific arguments
-            line_push_button.clicked.connect(lambda checked = False, name = filename,: self.buttonClicked(name, "Main"))
-            
-            item_layout = QHBoxLayout()
-            item_layout.addWidget(line_text)
-            item_layout.addWidget(line_push_button)
-            item_widget.setLayout(item_layout)
-            item.setSizeHint(item_widget.sizeHint())
-            self.ListWidget.addItem(item)
-            self.ListWidget.setItemWidget(item, item_widget)
+            self.addFriendToList(filename, str(i))
         self.newFile = QPushButton("New File")
+
+    def addFriendToList(self, filename, objectName=None):
+        item = QListWidgetItem()
+        item_widget = QWidget()
+        item_layout = QHBoxLayout(item_widget)
+
+        line_text = QLabel(filename)
+        line_push_button = QPushButton("View/Edit")
+        if objectName is not None:
+            line_push_button.setObjectName(objectName)
+        line_push_button.clicked.connect(
+            lambda checked=False, name=filename: self.buttonClicked(name, "Main")
+        )
+
+        item_layout.addWidget(line_text)
+        item_layout.addWidget(line_push_button)
+        item.setSizeHint(item_widget.sizeHint())
+        self.ListWidget.addItem(item)
+        self.ListWidget.setItemWidget(item, item_widget)
         
     def buttonClicked(self, filename, buttonType):
         match buttonType:
@@ -142,23 +152,44 @@ class Window(QWidget):
                 a = fileManager.FileManager(filePath, "a")
                 
                 #uses os to grab filepath
-                
                 try:
                     with r as friendFile:
                         text = friendFile.read()
                         
                 except (OSError, UnicodeDecodeError) as error:
                     text = f"Could not open {filename}:\n{error}"
-                
-                
-
+                    
                 textWindow = TextWindow(filename, text)
                 textWindow.show()
                 self.textWindows.append(textWindow)
-            case "textFile":
-                textEditorWindow = textEditor(filename, text)
-                textEditorWindow.show()
-                
+            case "NewFile":
+                filename, accepted = QInputDialog.getText(self, "New Friend", "Friend Name:")
+                filename = filename.strip()
+
+                if not accepted or not filename:
+                    return
+
+                if (
+                    os.path.basename(filename) != filename
+                    or filename in {".", ".."}
+                ):
+                    QMessageBox.warning(self, "Invalid name", "Enter a file name, not a path.")
+                    return
+
+                file_path = os.path.join(friends, filename)
+
+                try:
+                    with open(file_path, "x", encoding = "utf-8"):
+                        pass
+                except FileExistsError:
+                    QMessageBox.warning(self, "Already exists", "A file with that name already exists.")
+                    return
+                except OSError as error:
+                    QMessageBox.critical(self, "Could not create file", str(error))
+                    return
+                filenames.append(filename)
+                self.addFriendToList(filename, str(self.ListWidget.count()))
+
                 
 
 
